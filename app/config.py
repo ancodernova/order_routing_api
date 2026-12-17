@@ -1,10 +1,12 @@
 """Configuration and domain constants derived from ASSIGNMENT.md and DATA_DICTIONARY.md."""
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
+DEFAULT_DB_PATH = BASE_DIR / "routing_state.db"
 
 # Routing rule constants (ASSIGNMENT.md Part A & docs/DATA_DICTIONARY.md)
 EARTH_RADIUS_KM: float = 6371.0
@@ -31,6 +33,13 @@ class Settings:
     app_version: str = "0.1.0"
     drivers_csv_path: Path = DATA_DIR / "drivers.csv"
     trucks_csv_path: Path = DATA_DIR / "trucks.csv"
+    db_path: Path | str = DEFAULT_DB_PATH
+
+    @classmethod
+    def from_env(cls) -> "Settings":
+        """Build settings dynamically, honoring environment overrides."""
+        env_db = os.environ.get("ORDER_ROUTING_DB_PATH")
+        return cls(db_path=Path(env_db) if env_db else DEFAULT_DB_PATH)
 
 
 DEFAULT_SETTINGS = Settings()
